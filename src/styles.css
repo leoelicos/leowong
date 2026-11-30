@@ -394,6 +394,12 @@ dd {
   padding: 0.2rem 0.7rem;
 }
 
+#work article + article {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
 dl {
   margin: 1.25rem 0;
 }

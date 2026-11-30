@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
+import { projects } from "./content";
 
 describe("App", () => {
   it("shows one heading, the role, and the email", () => {
@@ -15,12 +16,37 @@ describe("App", () => {
     );
   });
 
-  it("links the live site and says the phone apps are not in the stores", () => {
+  it("lists each live project with its site and code", () => {
     render(<App />);
 
-    const site = screen.getByRole("link", { name: "ingre.vercel.app" });
-    expect(site).toHaveAttribute("href", "https://ingre.vercel.app/");
-    expect(site).toHaveAttribute("target", "_blank");
+    const work = screen.getByRole("region", { name: "Work" });
+    const articles = within(work).getAllByRole("article");
+    expect(articles).toHaveLength(projects.length);
+
+    for (const project of projects) {
+      const article = within(work).getByRole("article", { name: project.name });
+      expect(within(article).getByRole("heading", { level: 3, name: project.name })).toBeVisible();
+
+      const live = project.facts.find((fact) => fact.term === "Live");
+      expect(live?.href).toBeDefined();
+      const site = within(article).getByRole("link", { name: live!.detail });
+      expect(site).toHaveAttribute("href", live!.href);
+      expect(site).toHaveAttribute("target", "_blank");
+
+      const website = project.links.find((link) => link.label === "Website");
+      const code = project.links.find((link) => link.label === "Code");
+      expect(website).toBeDefined();
+      expect(code).toBeDefined();
+      expect(within(article).getByRole("link", { name: "Website" })).toHaveAttribute(
+        "href",
+        website!.href,
+      );
+      expect(within(article).getByRole("link", { name: "Code" })).toHaveAttribute(
+        "href",
+        code!.href,
+      );
+    }
+
     expect(
       screen.getByText("iPhone and Android are not in the stores yet"),
     ).toBeVisible();

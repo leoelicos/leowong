@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { contact, person, skills, work } from "./content";
+import { contact, person, projects, skills } from "./content";
 import { linkProps } from "./links";
 import { Scene } from "./Scene";
 
@@ -84,36 +84,38 @@ export function App() {
 
         <section id="work" aria-labelledby="work-heading">
           <h2 id="work-heading">Work</h2>
-          <article>
-            <h3>{work.name}</h3>
-            <p>{work.summary}</p>
-            <p>{work.detail}</p>
-            <dl>
-              {work.facts.map((fact) => (
-                <div key={fact.term}>
-                  <dt>{fact.term}</dt>
-                  <dd>
-                    {fact.href !== undefined ? (
-                      <a href={fact.href} {...linkProps(fact.href)}>
-                        {fact.detail}
-                      </a>
-                    ) : (
-                      fact.detail
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <ul className="links">
-              {work.links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} {...linkProps(link.href)}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </article>
+          {projects.map((project) => (
+            <article key={project.name} aria-labelledby={`${slug(project.name)}-heading`}>
+              <h3 id={`${slug(project.name)}-heading`}>{project.name}</h3>
+              <p>{project.summary}</p>
+              <p>{project.detail}</p>
+              <dl>
+                {project.facts.map((fact) => (
+                  <div key={fact.term}>
+                    <dt>{fact.term}</dt>
+                    <dd>
+                      {fact.href !== undefined ? (
+                        <a href={fact.href} {...linkProps(fact.href)}>
+                          {fact.detail}
+                        </a>
+                      ) : (
+                        fact.detail
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <ul className="links">
+                {project.links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} {...linkProps(link.href)}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </section>
 
         <section id="contact" aria-labelledby="contact-heading">
@@ -136,4 +138,12 @@ export function App() {
       </footer>
     </>
   );
+}
+
+function slug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[^\w]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
 }
